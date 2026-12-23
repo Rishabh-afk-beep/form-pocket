@@ -1,0 +1,24 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f5f6f0; color: #183c36; font: 15px/1.5 system-ui, sans-serif }
+main { padding: 24px }
+.profile { max-width: 800px; margin: auto }
+.popup { width: 380px }
+header, footer { display: flex; align-items: center; gap: 10px }
+header strong { font-size: 16px }
+.mark { display: grid; place-items: center; background: #214f45; color: #fff; border-radius: 8px; width: 31px; height: 31px; font: italic bold 23px Georgia }
+h1 { font: normal 32px/1.15 Georgia, serif; margin: 22px 0 8px }
+p { margin: 8px 0 18px; color: #4a615b }
+fieldset, .suggestion { border: 1px solid #cbd7cd; background: #fff; border-radius: 10px; padding: 16px; margin: 10px 0 }
+fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+label { font-weight: 600; font-size: 13px }
+input:not([type=checkbox]) { display: block; width: 100%; font: inherit; font-weight: 400; margin-top: 4px; padding: 8px; border-radius: 6px; border: 1px solid #a9b9af }
+button { cursor: pointer; font: inherit; font-weight: 600; border: 1px solid #b3c4b7; background: white; color: #214f45; padding: 8px 12px; border-radius: 7px }
+.primary { background: #214f45; color: white }
+button:disabled { opacity: .55; cursor: default }
+.quiet { justify-self: end; align-self: end; font-size: 13px }
+footer { justify-content: space-between; margin: 16px 0 }
+.suggestion { display: flex; gap: 10px; align-items: flex-start; cursor: pointer }
+.suggestion span { overflow-wrap: anywhere }
+.suggestion small { display: block; font-size: 13px; color: #50645e; font-weight: normal }
+#edit { margin-left: auto }
+@media (max-width: 520px) { fieldset { grid-template-columns: 1fr } }
