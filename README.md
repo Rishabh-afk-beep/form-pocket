@@ -2,6 +2,10 @@
 
 Form Pocket is a Chrome extension for people who repeatedly enter the same details on web forms. Save answers such as your email, city, or job title once in your browser. When a form asks a matching question, Form Pocket shows the answer it would use. You choose which fields to fill and when to submit the form.
 
+## Frontend preview
+
+<img src="docs/popup.png" width="380" alt="Form Pocket toolbar popup with full name and city suggestions selected and the Fill selected button">
+
 ## Install in Chrome
 
 1. On the [Form Pocket repository](https://github.com/Rishabh-afk-beep/form-pocket), click **Code → Download ZIP**. Extract the ZIP to a folder you can keep on your computer.
