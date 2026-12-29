@@ -15,6 +15,17 @@ Form Pocket is a Chrome extension for people who repeatedly enter the same detai
 2. Find **Current employer** and enter your company name under **Your answer**. Under **Other keywords**, enter phrases a form might use, such as `current company, employer name`. The detail name itself also counts as a match.
 3. Click **Save profile** and look for **Profile saved.** Use **Add a detail** to create entries for other questions you answer often.
 
+## Save and attach a photo
+
+1. Open **Edit profile**, click **Add a photo**, and choose a JPEG, PNG, or WebP file. Give it a detail name and keywords that match the upload prompt, such as `headshot`.
+2. Check the preview and click **Save profile**. You can add another photo with its own name and keywords.
+
+![Profile editor showing a saved avatar and its matching keywords](docs/profile.png)
+
+3. On a form with a matching empty upload field, check the suggested filename and click **Fill** to attach it. Photo suggestions start unchecked. If the field specifies accepted formats, the photo must match one of them.
+
+![Example form with a profile photo upload and an unchecked suggestion for avatar.png](docs/review.png)
+
 ## Fill a form
 
 1. Open a web form in Chrome. If it was already open during installation, refresh the tab.

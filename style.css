@@ -21,4 +21,7 @@ footer { justify-content: space-between; margin: 16px 0 }
 .suggestion span { overflow-wrap: anywhere }
 .suggestion small { display: block; font-size: 13px; color: #50645e; font-weight: normal }
 #edit { margin-left: auto }
+.photo-preview[src] { display: block; width: 64px; height: 64px; object-fit: contain; margin: 5px 0 }
+.photo-preview:not([src]) { display: none }
+fieldset small { display: block; overflow-wrap: anywhere; font-weight: normal }
 @media (max-width: 520px) { fieldset { grid-template-columns: 1fr } }

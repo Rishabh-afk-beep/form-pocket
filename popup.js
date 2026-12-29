@@ -29,7 +29,7 @@ async function review() {
     for (const item of suggestions) {
       matches.append(suggestionRow(item, item.detail));
     }
-    fill.disabled = !suggestions.length;
+    fill.disabled = !checked().length;
     status.textContent = suggestions.length ? 'Choose the answers to fill on this page.' :
       'No matching empty fields. Add a question’s wording to your profile keywords, or scan again after the next step.';
   } catch {

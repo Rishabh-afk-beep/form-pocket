@@ -1,6 +1,7 @@
 function profileRules(profile) {
   return profile.map((detail, id) => ({
-    id, keys: [detail.name, ...detail.keywords.split(',')], hasValue: Boolean(detail.value)
+    id, keys: [detail.name, ...detail.keywords.split(',')], hasValue: Boolean(detail.value),
+    photo: detail.kind === 'photo' ? {name: detail.value?.name, type: detail.value?.type} : null
   }));
 }
 
@@ -9,12 +10,12 @@ function suggestionRow(item, detail) {
   label.className = 'suggestion';
   const checkbox = document.createElement('input');
   checkbox.type = 'checkbox';
-  checkbox.checked = true;
+  checkbox.checked = detail.kind !== 'photo';
   checkbox.value = item.id;
   const text = document.createElement('span');
   text.textContent = item.label;
   const answer = document.createElement('small');
-  answer.textContent = detail.name + ' · ' + detail.value;
+  answer.textContent = detail.name + ' · ' + (detail.kind === 'photo' ? detail.value.name : detail.value);
   text.append(answer);
   label.append(checkbox, text);
   return label;
@@ -42,6 +43,13 @@ function inspectForm(rules, selected, session, review = (globalThis.formPocketRe
       question, field.placeholder, field.autocomplete?.split(/\s+/).pop(), field.name, field.id,
       ['email', 'tel'].includes(field.type) ? field.type : ''].filter(Boolean);
   }
+  function accepts(field, photo) {
+    if (field.type !== 'file') return !photo;
+    if (!photo?.type) return false;
+    const tokens = field.accept.toLowerCase().split(',').map(token => token.trim()).filter(Boolean);
+    return !tokens.length || tokens.some(token => token === 'image/*' || token === photo.type ||
+      (token.startsWith('.') && photo.name.toLowerCase().endsWith(token)));
+  }
   if (selected !== null) {
     if (review.session !== session) return 0;
     let count = 0;
@@ -49,16 +57,24 @@ function inspectForm(rules, selected, session, review = (globalThis.formPocketRe
       const item = review.items[id];
       if (!item || !available(item.field) || JSON.stringify(describe(item.field)) !== item.signature) continue;
       const field = item.field;
-      if (field.tagName === 'INPUT' && !['text','email','tel','url','search','number'].includes(field.type)) continue;
-      let answer = value;
-      if (field.tagName === 'SELECT') {
-        const option = Array.from(field.options).find(opt => !opt.matches(':disabled') && opt.value &&
-          [opt.text, opt.value].some(text => normalize(text) === normalize(value)));
-        if (!option) continue;
-        answer = option.value;
+      if (!accepts(field, item.photo)) continue;
+      if (field.type === 'file') {
+        const bytes = Uint8Array.from(atob(value.data.split(',')[1]), ch => ch.charCodeAt(0));
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([bytes], value.name, {type: value.type}));
+        field.files = transfer.files;
+      } else {
+        if (field.tagName === 'INPUT' && !['text','email','tel','url','search','number'].includes(field.type)) continue;
+        let answer = value;
+        if (field.tagName === 'SELECT') {
+          const option = Array.from(field.options).find(opt => !opt.matches(':disabled') && opt.value &&
+            [opt.text, opt.value].some(text => normalize(text) === normalize(value)));
+          if (!option) continue;
+          answer = option.value;
+        }
+        const prototype = Object.getPrototypeOf(field);
+        Object.getOwnPropertyDescriptor(prototype, 'value').set.call(field, answer);
       }
-      const prototype = Object.getPrototypeOf(field);
-      Object.getOwnPropertyDescriptor(prototype, 'value').set.call(field, answer);
       if (!field.value) continue;
       field.dispatchEvent(new Event('input', {bubbles: true}));
       field.dispatchEvent(new Event('change', {bubbles: true}));
@@ -72,7 +88,7 @@ function inspectForm(rules, selected, session, review = (globalThis.formPocketRe
   const matches = [];
   const indexed = rules.map(rule => ({...rule, keys: rule.keys.map(normalize).filter(Boolean)}));
   for (const field of document.querySelectorAll('input, textarea, select:not([multiple])')) {
-    if (field.tagName === 'INPUT' && !['text','email','tel','url','search','number'].includes(field.type)) continue;
+    if (field.tagName === 'INPUT' && !['text','email','tel','url','search','number','file'].includes(field.type)) continue;
     if (!available(field)) continue;
     const labels = describe(field);
     const hints = labels.map(normalize).map(hint => ({
@@ -80,7 +96,7 @@ function inspectForm(rules, selected, session, review = (globalThis.formPocketRe
       simple: hint.replace(/^(?:please )?(?:what is your |what s your |enter (?:your )?|your )/, '')
         .replace(/ (?:required|optional)$/, '')
     }));
-    const scores = indexed.map(rule => {
+    const scores = indexed.filter(rule => accepts(field, rule.photo)).map(rule => {
       let score = 0;
       for (const key of rule.keys) {
         for (const {simple, padded} of hints) {
@@ -93,7 +109,7 @@ function inspectForm(rules, selected, session, review = (globalThis.formPocketRe
     const best = scores[0];
     if (!best?.score || best.score === scores[1]?.score || !best.rule.hasValue) continue;
     const id = items.length;
-    items.push({field, signature: JSON.stringify(labels)});
+    items.push({field, photo: best.rule.photo, signature: JSON.stringify(labels)});
     matches.push({id, ruleId: best.rule.id, label: labels[0].trim().slice(0,160)});
   }
   review.session = session;

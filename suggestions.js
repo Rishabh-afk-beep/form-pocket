@@ -107,7 +107,8 @@
     // Keep the user's selection, focus and scroll position through unrelated page updates.
     if (next.length === shown.length && next.every((item, index) => {
       const previous = shown[index];
-      return previous.field === item.field && previous.signature === item.signature && previous.id === item.id;
+      return previous.field === item.field && previous.signature === item.signature && previous.id === item.id &&
+        previous.ruleId === item.ruleId;
     }) && host.isConnected === Boolean(next.length)) return;
 
     shown = next;
@@ -166,7 +167,7 @@
       observer.observe(document.documentElement, {
         subtree: true, childList: true, attributes: true, characterData: true,
         attributeFilter: ['hidden', 'style', 'class', 'disabled', 'readonly', 'aria-hidden',
-          'aria-label', 'aria-labelledby', 'name', 'type', 'id', 'placeholder', 'autocomplete', 'value']
+          'aria-label', 'aria-labelledby', 'name', 'type', 'accept', 'id', 'placeholder', 'autocomplete', 'value']
       });
     }
     scan();
